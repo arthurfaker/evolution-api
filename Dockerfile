@@ -18,6 +18,13 @@ RUN npm ci --silent
 COPY ./Docker/scripts ./Docker/scripts
 RUN chmod +x ./Docker/scripts/patch-baileys.sh && ./Docker/scripts/patch-baileys.sh
 
+# Correcao da Evolution 2.3.8 (ack de Status): sem ela o numero fica conectado
+# e para de receber. O build falha se o patch nao entrar.
+COPY ./patches ./patches
+RUN git apply --verbose "patches/baileys+7.0.0-rc.9.patch" && \
+    grep -q "CB:status" node_modules/baileys/lib/Socket/messages-recv.js && \
+    node --check node_modules/baileys/lib/Socket/messages-recv.js
+
 COPY ./src ./src
 COPY ./public ./public
 COPY ./prisma ./prisma
